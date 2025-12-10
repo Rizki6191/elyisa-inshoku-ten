@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          Int       @id   @default(autoincrement())
+  name        String  
+  email       String    @unique
+  password    String
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  orders      Order[]
+  sessions    Session[]
+
+  @@map("users")
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String
+  price       Float     
+  image       String    
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  orders      Order[]
+
+  @@map("products")
+}
+
+model Order {
+  id         Int      @id @default(autoincrement())
+  product_id Int
+  product    Product  @relation(fields: [product_id], references: [id])
+  user_id    Int
+  user       User     @relation(fields: [user_id], references: [id])
+  quantity   Int
+  total_price Float
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  payments    Payment[]
+
+  @@map("orders")
+}
+
+model Session {
+  id         Int      @id @default(autoincrement())
+  user_id    Int
+  user       User     @relation(fields: [user_id], references: [id])
+  token      String   @unique
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("sessions")
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model Payment {
+  id         Int           @id @default(autoincrement())
+  order_id   Int
+  order      Order         @relation(fields: [order_id], references: [id])
+  amount     Float
+  status     PaymentStatus
+  created_at DateTime      @default(now())
+  updated_at DateTime      @updatedAt
+
+  @@map("payments")
+}
+
+
