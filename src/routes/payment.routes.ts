@@ -13,7 +13,7 @@ const Payment = t.Object({
 
 export const paymentRoutes = new Elysia({ prefix: "/payments", tags: ["payment"] })
     .use(prismaPlugin)
-    .get("/", ({prisma}) => prisma.payment.findMany)
+    .get("/", ({prisma}) => prisma.payment.findMany())
     .post("/", ({prisma, body}) => prisma.payment.create({data: body}), {
         body: Payment
     })

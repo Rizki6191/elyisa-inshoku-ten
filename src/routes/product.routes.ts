@@ -11,7 +11,7 @@ const Product = t.Object({
 
 export const productRoutes = new Elysia({ prefix: "/products", tags: ["Product"] })
   .use(prismaPlugin)
-  .get("/", ({prisma}) => prisma.product.findMany, {
+  .get("/", async ({prisma}) => await prisma.product.findMany(), {
     detail: {tags: ["Products"], summary: "list all product"}
   })
   .post(
